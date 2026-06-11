@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Framework Navigator — GovAI Suite</title>
+<meta name="description" content="Navigate EU AI Act, NIST AI RMF, and ISO 42001 obligations for any AI deployment scenario. Context-aware analysis with exportable audit records.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23060d0b'/%3E%3Cpath d='M16 4L5 10v8c0 6.6 4.7 12.8 11 14.1C22.3 30.8 27 24.6 27 18v-8L16 4z' fill='none' stroke='%23c4a976' stroke-width='1.5'/%3E%3Cpath d='M11 16l3 3 7-7' stroke='%23c4a976' stroke-width='1.5' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Playfair+Display:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #f2ece6;
+  background: #060d0b;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden; /* App shell — no page scroll */
+}
+button { font: inherit; cursor: pointer; color: inherit; border: none; background: none; }
+input, select, textarea { font: inherit; }
+::selection { background: rgba(196,169,118,0.22); }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: rgba(196,169,118,0.06); border-radius: 5px; }
+::-webkit-scrollbar-thumb { background: rgba(196,169,118,0.55); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(196,169,118,0.80); }
+
+/* ── Tokens ── */
+:root {
+  --gold: #c4a976; --crimson: #922038; --forest: #1a5940;
+  --t1: #f2ece6; --t2: #b0a49a; --t3: #736b63;
+  --bd: rgba(196,169,118,0.14); --bd2: rgba(196,169,118,0.24);
+  --bg2: #0a1510; --bg3: #0f1e18;
+  --sans: 'DM Sans',sans-serif; --serif: 'Playfair Display',serif; --mono: 'DM Mono',monospace;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   APP SHELL  —  header + body side by side, each 100% of screen
+   ══════════════════════════════════════════════════════════════════ */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;         /* full viewport */
+  overflow: hidden;
+}
+
+/* ── Header ── */
+#hdr {
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  background: rgba(10,20,15,0.94);
+  border-bottom: 1px solid var(--bd);
+  position: relative;
+  z-index: 20;
+}
+#hdr::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background: linear-gradient(90deg,transparent,rgba(196,169,118,0.28),transparent);
+}
+.brand { display:flex; align-items:center; gap:9px; flex-shrink:0; }
+.brand-mark {
+  width:32px; height:32px; border-radius:9px; flex-shrink:0;
+  background: linear-gradient(145deg,#7a2030,#1c5038);
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.06);
+  display:grid; place-items:center;
+}
+.brand-eye { font-family:var(--mono); font-size:0.56rem; font-weight:500; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold); opacity:0.85; }
+.brand-name { font-size:0.86rem; font-weight:600; letter-spacing:-0.01em; margin-top:1px; }
+#tab-nav { display:flex; gap:2px; flex:1; justify-content:center; }
+.tab-btn {
+  padding:5px 16px; border-radius:9999px;
+  font-size:0.78rem; font-weight:500; color:#b0a49a;
+  border:1px solid transparent; transition:all 160ms ease;
+}
+.tab-btn:hover { background:rgba(196,169,118,0.07); border-color:rgba(196,169,118,0.12); color:var(--t1); }
+.tab-btn.on { background:rgba(196,169,118,0.10); border-color:var(--bd); color:var(--t1); box-shadow:inset 0 -1.5px 0 rgba(196,169,118,0.55); }
+.hpills { display:flex; gap:6px; align-items:center; flex-shrink:0; }
+.hp {
+  font-family:var(--mono); font-size:0.56rem; font-weight:500;
+  letter-spacing:0.08em; padding:3px 9px; border-radius:9999px; border:1px solid var(--bd);
+}
+.hp-eu   { background:rgba(146,32,56,0.14);  color:rgba(224,160,160,0.88); border-color:rgba(146,32,56,0.28); }
+.hp-nist { background:rgba(52,100,180,0.14); color:rgba(150,185,240,0.88); border-color:rgba(52,100,180,0.28); }
+.hp-iso  { background:rgba(26,89,64,0.16);   color:rgba(120,210,160,0.88); border-color:rgba(26,89,64,0.28); }
+.sbadge {
+  display:flex; align-items:center; gap:5px;
+  font-family:var(--mono); font-size:0.58rem;
+  padding:3px 9px; border-radius:9999px;
+  border:1px solid var(--bd); background:rgba(196,169,118,0.06); color:var(--t3);
+}
+.sdot { width:6px; height:6px; border-radius:50%; background:rgba(196,169,118,0.30); transition:background 400ms; flex-shrink:0; }
+.sdot.on { background:#3a9e72; box-shadow:0 0 6px rgba(58,158,114,0.50); }
+
+/* ══════════════════════════════════════════════════════════════════
+   BODY  —  left panel + right area, fill remaining height exactly
+   ══════════════════════════════════════════════════════════════════ */
+#body {
+  display: flex;
+  flex: 1;           /* fill space below header */
+  min-height: 0;     /* allow shrinking — CRITICAL for flex scroll */
+  overflow: hidden;
+}
+
+/* ── Left panel ── */
+#left {
+  width: 290px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: rgba(9,18,14,0.96);
+  border-right: 1px solid var(--bd);
+  overflow-y: auto;
+}
+.ps { padding:12px 14px; border-bottom:1px solid rgba(196,169,118,0.07); }
+.pl { font-family:var(--mono); font-size:0.56rem; font-weight:500; letter-spacing:0.12em; text-transform:uppercase; color:var(--t3); margin-bottom:7px; }
+.psel {
+  width:100%; background:rgba(196,169,118,0.06); border:1px solid var(--bd);
+  border-radius:10px; padding:7px 28px 7px 10px; font-size:0.78rem; appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%23736b63' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 9px center; cursor:pointer;
+}
+.psel:focus { outline:none; border-color:var(--bd2); }
+.psel option { background:#0f1e18; color:#f2ece6; }
+.rgrid { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+.rbtn {
+  padding:7px 8px; background:rgba(196,169,118,0.05); border:1px solid rgba(196,169,118,0.10);
+  border-radius:10px; color:#b0a49a; font-size:0.76rem; font-weight:500;
+  text-align:center; transition:all 160ms ease;
+}
+.rbtn:hover { background:rgba(196,169,118,0.10); color:var(--t1); }
+.rbtn.on { background:rgba(196,169,118,0.13); border-color:rgba(196,169,118,0.42); color:var(--t1); box-shadow:inset 0 -1.5px 0 rgba(196,169,118,0.55); }
+.tlist { display:flex; flex-direction:column; gap:3px; }
+.titem {
+  display:grid; grid-template-columns:8px 1fr auto; gap:8px; align-items:center;
+  padding:8px 10px; background:rgba(196,169,118,0.04); border:1px solid rgba(196,169,118,0.08);
+  border-radius:10px; cursor:pointer; transition:all 160ms ease;
+}
+.titem:hover { background:rgba(196,169,118,0.08); }
+.titem.on { background:rgba(196,169,118,0.11); border-color:rgba(196,169,118,0.30); box-shadow:inset 2px 0 0 rgba(196,169,118,0.55); }
+.td { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.tp { background:#e8483c; } .th { background:#d4954a; } .tl { background:#c4a976; } .tm { background:#3a9e72; }
+.tname { font-size:0.78rem; font-weight:500; } .tref { font-family:var(--mono); font-size:0.58rem; color:var(--t3); }
+.fgrid { display:grid; grid-template-columns:1fr 1fr; gap:3px; }
+.fbtn {
+  padding:6px 7px; background:rgba(196,169,118,0.04); border:1px solid rgba(196,169,118,0.08);
+  border-radius:7px; color:#b0a49a; font-size:0.72rem; font-weight:500;
+  text-align:center; line-height:1.3; transition:all 160ms ease;
+}
+.fbtn:hover { background:rgba(196,169,118,0.09); color:var(--t1); }
+.fbtn.on { background:rgba(26,89,64,0.22); border-color:rgba(26,89,64,0.40); color:rgba(120,210,160,0.92); }
+.qarea { padding:12px 14px 14px; display:flex; flex-direction:column; gap:7px; flex:1; }
+.qta {
+  width:100%; background:rgba(5,12,9,0.76); border:1px solid var(--bd);
+  border-radius:10px; padding:9px 10px; font-size:0.78rem;
+  resize:none; line-height:1.6; min-height:80px; color:var(--t1);
+}
+.qta::placeholder { color:var(--t3); opacity:0.65; }
+.qta:focus { outline:none; border-color:var(--bd2); }
+.qql { font-family:var(--mono); font-size:0.55rem; letter-spacing:0.10em; text-transform:uppercase; color:var(--t3); margin-bottom:2px; }
+.qqlist { display:flex; flex-direction:column; gap:3px; }
+.qq {
+  width:100%; padding:5px 8px; background:rgba(196,169,118,0.04); border:1px solid rgba(196,169,118,0.08);
+  border-radius:6px; color:var(--t3); font-size:0.72rem; text-align:left; line-height:1.4; transition:all 160ms ease;
+}
+.qq:hover { background:rgba(196,169,118,0.09); color:var(--t1); }
+.gobtn {
+  width:100%; padding:10px 14px;
+  background:linear-gradient(145deg,#7e1b30,#175235);
+  border-radius:10px; color:rgba(255,247,240,0.96);
+  font-size:0.82rem; font-weight:600;
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 18px rgba(100,20,36,0.28);
+  transition:transform 140ms ease, box-shadow 200ms ease;
+  position:relative; overflow:hidden;
+}
+.gobtn::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg,rgba(255,255,255,0.06),transparent); pointer-events:none; }
+.gobtn:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 8px 26px rgba(100,20,36,0.38); }
+.gobtn:disabled { opacity:0.40; cursor:not-allowed; transform:none !important; }
+
+/* ══════════════════════════════════════════════════════════════════
+   RIGHT AREA  —  this is the key layout zone
+   It fills all remaining width and full height of #body
+   ══════════════════════════════════════════════════════════════════ */
+#right {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: radial-gradient(ellipse 60% 40% at 80% 10%, rgba(196,169,118,0.03),transparent 60%), #0a1510;
+}
+
+/* ── Page tabs — each fills #right completely ── */
+.page { display: none; }
+.page.on { display: block; }
+
+/* ══════════════════════════════════════════════════════════════════
+   ANALYSIS PAGE
+   ══════════════════════════════════════════════════════════════════ */
+#pg-analysis { display: block; }
+
+/* Welcome — DEAD CENTRE using flex on a full-size container */
+#welcome { min-height: calc(100vh - 48px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px; gap: 20px; }
+.wi { width:54px; height:54px; border-radius:16px; background:linear-gradient(145deg,rgba(146,32,56,0.80),rgba(26,89,64,0.80)); display:grid; place-items:center; box-shadow:0 0 0 1px rgba(255,255,255,0.06); flex-shrink:0; }
+.wt { font-family:var(--serif); font-size:2.0rem; font-weight:400; line-height:1.18; letter-spacing:-0.02em; max-width:14ch; }
+.ws { font-size:0.84rem; color:var(--t2); max-width:46ch; line-height:1.70; }
+.wcards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; width:100%; max-width:500px; }
+.wcard { padding:13px 14px; border-radius:16px; border:1px solid var(--bd); background:rgba(196,169,118,0.04); text-align:left; transition:border-color 160ms ease; }
+.wcard:hover { border-color:var(--bd2); }
+.wctag { font-family:var(--mono); font-size:0.56rem; letter-spacing:0.10em; text-transform:uppercase; color:var(--t3); margin-bottom:3px; }
+.wcname { font-family:var(--serif); font-size:0.86rem; font-weight:500; margin-bottom:5px; }
+.wcdesc { font-size:0.74rem; color:var(--t2); line-height:1.55; }
+
+/* Loading */
+#loading { min-height: calc(100vh - 48px); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+#loading.on { display:flex; }
+.ldring { width:38px; height:38px; border:2.5px solid var(--bd); border-top-color:var(--gold); border-radius:50%; animation:spin 0.8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.ldtxt { font-size:0.82rem; color:var(--t2); }
+.ldstep { font-family:var(--mono); font-size:0.64rem; padding:3px 10px; border-radius:9999px; background:rgba(196,169,118,0.07); border:1px solid var(--bd); color:var(--t3); letter-spacing:0.04em; }
+
+/* Results */
+#results { display: none; flex-direction: column; }
+#results.on { display: flex; }
+
+.cbar { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; padding: 7px 18px; background: rgba(10,20,15,0.84); border-bottom: 1px solid rgba(196,169,118,0.08); position: sticky; top: 0; z-index: 5; }
+.ctag { display:flex; align-items:center; gap:4px; padding:3px 8px; border-radius:9999px; background:rgba(196,169,118,0.07); border:1px solid rgba(196,169,118,0.10); }
+.cl { font-family:var(--mono); font-size:0.55rem; letter-spacing:0.10em; text-transform:uppercase; color:var(--t3); }
+.cv { font-family:var(--mono); font-size:0.63rem; font-weight:500; }
+
+.abar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 18px; background: rgba(196,169,118,0.03); border-bottom: 1px solid rgba(196,169,118,0.08); position: sticky; top: 36px; z-index: 4; }
+.al { display:flex; align-items:center; gap:8px; }
+.ats { font-family:var(--mono); font-size:0.58rem; color:var(--t3); }
+.asid { font-family:var(--mono); font-size:0.58rem; color:var(--t3); padding:2px 6px; border:1px solid rgba(196,169,118,0.10); border-radius:9999px; background:rgba(196,169,118,0.05); }
+.ar { display:flex; gap:5px; }
+.abtn { display:flex; align-items:center; gap:4px; padding:4px 9px; border-radius:7px; font-size:0.70rem; font-weight:500; border:1px solid var(--bd); background:rgba(196,169,118,0.06); color:var(--t2); transition:all 160ms ease; }
+.abtn:hover { background:rgba(196,169,118,0.13); border-color:var(--bd2); color:var(--t1); }
+
+/* ── THE KEY ELEMENT: result-area must scroll ── */
+#ra { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+
+.umsg { display:flex; justify-content:flex-end; }
+.ubub { background:rgba(196,169,118,0.12); border:1px solid var(--bd); border-radius:16px 16px 4px 16px; padding:9px 13px; font-size:0.80rem; line-height:1.55; max-width:80%; }
+.acard { border-radius:16px; overflow:hidden; border:1px solid var(--bd); background:rgba(10,20,15,0.60); box-shadow:0 8px 32px rgba(0,0,0,0.30); }
+.achdr { display:flex; align-items:center; gap:8px; padding:10px 15px; background:rgba(196,169,118,0.06); border-bottom:1px solid rgba(196,169,118,0.08); }
+.acdot { width:7px; height:7px; border-radius:50%; background:var(--gold); box-shadow:0 0 6px rgba(196,169,118,0.45); flex-shrink:0; }
+.actit { font-family:var(--mono); font-size:0.68rem; font-weight:500; letter-spacing:0.08em; color:var(--t2); }
+.acmeta { margin-left:auto; font-family:var(--mono); font-size:0.56rem; color:var(--t3); }
+.acbody { padding:15px 17px; font-size:0.80rem; line-height:1.76; color:var(--t2); }
+
+.rsec { font-family:var(--serif); font-size:0.96rem; font-weight:500; letter-spacing:-0.01em; margin:17px 0 6px; padding-bottom:6px; border-bottom:1px solid rgba(196,169,118,0.12); color:var(--t1); }
+.rsec:first-child { margin-top:0; }
+.rsec-eu   { border-color:rgba(146,32,56,0.30); }
+.rsec-nist { border-color:rgba(52,100,180,0.30); }
+.rsec-iso  { border-color:rgba(26,89,64,0.30); }
+.rsec-syn  { border-color:rgba(196,169,118,0.30); }
+.rb { padding:3px 0 3px 13px; border-left:2px solid rgba(196,169,118,0.24); margin:3px 0; font-size:0.80rem; line-height:1.65; }
+.rn { padding:4px 0 4px 13px; margin:4px 0; font-size:0.80rem; line-height:1.65; position:relative; }
+.rn::before { content:attr(data-n); position:absolute; left:0; font-family:var(--mono); font-size:0.64rem; color:var(--gold); line-height:1.9; }
+.cur { display:inline-block; width:2px; height:13px; background:var(--gold); animation:blink 0.8s step-end infinite; vertical-align:text-bottom; border-radius:1px; }
+@keyframes blink { 50%{opacity:0} }
+.errbox { margin:14px; padding:13px 15px; border-radius:14px; background:rgba(232,72,60,0.07); border:1px solid rgba(232,72,60,0.20); border-left:3px solid rgba(232,72,60,0.55); }
+.errt { font-size:0.80rem; font-weight:600; color:rgba(232,160,140,0.92); margin-bottom:5px; }
+.errb { font-size:0.78rem; color:var(--t2); line-height:1.6; }
+.errcode { background:rgba(196,169,118,0.10); padding:4px 9px; border-radius:6px; display:inline-block; font-family:var(--mono); font-size:0.73rem; color:var(--gold); margin-top:5px; }
+
+.fubar { padding: 10px 14px; border-top: 1px solid rgba(196,169,118,0.10); background: rgba(10,20,15,0.97); display: flex; gap: 7px; position: sticky; bottom: 0; z-index: 5; }
+.fui { flex:1; padding:8px 11px; background:rgba(5,12,9,0.76); border:1px solid var(--bd); border-radius:10px; color:var(--t1); font-size:0.80rem; }
+.fui::placeholder { color:var(--t3); opacity:0.65; }
+.fui:focus { outline:none; border-color:var(--bd2); }
+.fubtn { display:flex; align-items:center; gap:5px; padding:8px 13px; background:rgba(196,169,118,0.10); border:1px solid var(--bd); border-radius:10px; font-size:0.78rem; font-weight:500; transition:all 160ms ease; }
+.fubtn:hover:not(:disabled) { background:rgba(196,169,118,0.18); border-color:var(--bd2); }
+.fubtn:disabled { opacity:0.38; cursor:not-allowed; }
+
+/* ══════════════════════════════════════════════════════════════════
+   MATRIX PAGE
+   ══════════════════════════════════════════════════════════════════ */
+#pg-matrix { overflow-y: auto; }
+.mxwrap { padding:24px 28px; display:flex; flex-direction:column; gap:16px; }
+.phdr { display:flex; justify-content:space-between; align-items:flex-start; gap:18px; flex-wrap:wrap; }
+.peye { font-family:var(--mono); font-size:0.56rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--t3); margin-bottom:5px; }
+.ptit { font-family:var(--serif); font-size:1.6rem; font-weight:400; letter-spacing:-0.02em; margin-bottom:6px; }
+.psub { font-size:0.80rem; color:var(--t2); line-height:1.65; max-width:54ch; }
+.mxf { background:rgba(196,169,118,0.07); border:1px solid var(--bd); border-radius:10px; color:var(--t1); padding:7px 26px 7px 10px; font-family:var(--mono); font-size:0.68rem; letter-spacing:0.04em; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%23736b63' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 9px center; cursor:pointer; }
+.mxf option { background:#0f1e18; }
+.mxtw { border-radius:16px; border:1px solid var(--bd); overflow:hidden; background:rgba(10,20,15,0.60); box-shadow:0 8px 32px rgba(0,0,0,0.30); }
+.mxt { width:100%; border-collapse:collapse; font-size:0.76rem; }
+.mxt thead tr { background:rgba(196,169,118,0.07); border-bottom:1px solid var(--bd); }
+.mxt th { padding:9px 12px; text-align:left; font-family:var(--mono); font-size:0.56rem; font-weight:500; letter-spacing:0.10em; text-transform:uppercase; color:var(--t3); white-space:nowrap; }
+.mxt tbody tr { border-bottom:1px solid rgba(196,169,118,0.07); transition:background 120ms; }
+.mxt tbody tr:last-child { border-bottom:none; }
+.mxt tbody tr:hover { background:rgba(196,169,118,0.04); }
+.mxt td { padding:11px 12px; vertical-align:top; line-height:1.55; color:var(--t2); }
+.tdsc { font-weight:500; color:var(--t1); font-size:0.78rem; }
+.tdsc small { display:block; font-weight:400; font-size:0.72rem; color:var(--t3); margin-top:2px; line-height:1.4; }
+.rtag { display:inline-block; font-family:var(--mono); font-size:0.54rem; font-weight:500; letter-spacing:0.06em; padding:2px 6px; border-radius:9999px; white-space:nowrap; }
+.rtp { background:rgba(232,72,60,0.14);  color:rgba(232,160,140,0.90); border:1px solid rgba(232,72,60,0.24); }
+.rth { background:rgba(212,149,74,0.14); color:rgba(212,180,120,0.90); border:1px solid rgba(212,149,74,0.24); }
+.rtl { background:rgba(196,169,118,0.12);color:rgba(212,195,148,0.90); border:1px solid rgba(196,169,118,0.22); }
+.rtm { background:rgba(58,158,114,0.14); color:rgba(100,200,155,0.90); border:1px solid rgba(58,158,114,0.24); }
+.rtg { background:rgba(52,100,180,0.14); color:rgba(150,185,240,0.90); border:1px solid rgba(52,100,180,0.24); }
+.tdeu   { font-family:var(--mono); font-size:0.67rem; line-height:1.7; color:rgba(224,160,160,0.82); }
+.tdnist { font-family:var(--mono); font-size:0.67rem; line-height:1.7; color:rgba(150,185,240,0.82); }
+.tdiso  { font-family:var(--mono); font-size:0.67rem; line-height:1.7; color:rgba(120,210,160,0.82); }
+.tddl   { font-family:var(--mono); font-size:0.64rem; color:#d4954a; white-space:nowrap; }
+
+/* ══════════════════════════════════════════════════════════════════
+   HISTORY PAGE
+   ══════════════════════════════════════════════════════════════════ */
+#pg-history { overflow-y: auto; }
+.hswrap { padding:24px 28px; display:flex; flex-direction:column; gap:16px; }
+.hsa { display:flex; gap:7px; align-items:center; flex-shrink:0; }
+.hsempty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:48px 32px; text-align:center; border-radius:16px; border:1px dashed var(--bd); }
+.hset { font-size:0.80rem; color:var(--t3); line-height:1.7; }
+.hslist { display:flex; flex-direction:column; gap:8px; }
+.hse { border-radius:14px; border:1px solid var(--bd); background:rgba(10,20,15,0.60); overflow:hidden; transition:border-color 160ms; }
+.hse:hover { border-color:var(--bd2); }
+.hsehdr { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:10px 14px; background:rgba(196,169,118,0.05); border-bottom:1px solid rgba(196,169,118,0.08); }
+.hsemeta { display:flex; flex-direction:column; gap:4px; }
+.hseid { font-family:var(--mono); font-size:0.61rem; color:var(--gold); letter-spacing:0.06em; }
+.hsetsm { font-family:var(--mono); font-size:0.58rem; color:var(--t3); }
+.hsetags { display:flex; gap:4px; flex-wrap:wrap; }
+.hsetag { font-family:var(--mono); font-size:0.54rem; padding:2px 6px; border-radius:9999px; background:rgba(196,169,118,0.08); border:1px solid rgba(196,169,118,0.10); color:var(--t3); }
+.hseact { display:flex; gap:4px; }
+.hsebtn { display:flex; align-items:center; gap:3px; padding:3px 8px; border-radius:6px; font-family:var(--mono); font-size:0.58rem; background:rgba(196,169,118,0.07); border:1px solid rgba(196,169,118,0.10); color:var(--t3); transition:all 160ms; }
+.hsebtn:hover { background:rgba(196,169,118,0.14); color:var(--t1); }
+.hseprev { padding:10px 14px; }
+.hseq { font-size:0.78rem; color:var(--t2); font-style:italic; line-height:1.55; border-left:2px solid rgba(196,169,118,0.24); padding-left:10px; margin-bottom:5px; }
+.hseqc { font-family:var(--mono); font-size:0.58rem; color:var(--t3); }
+
+@media print {
+  body { background:white; color:#1a2820; overflow:visible; }
+  #hdr, #left, .fubar, .abar, .cbar { display:none !important; }
+  #right, .page, #results, #ra { overflow:visible; height:auto; }
+  .acard { border:1px solid #ddd; box-shadow:none; }
+  .rsec { color:#1a2820; } .rb, .rn, .acbody { color:#3a4a3e; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="hdr">
+    <a href="/" style="display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:0.58rem;color:var(--t3);text-decoration:none;letter-spacing:0.08em;padding:4px 10px;border:1px solid rgba(196,169,118,0.10);border-radius:9999px;transition:all 160ms ease;flex-shrink:0;" onmouseover="this.style.color='#c4a976';this.style.borderColor='rgba(196,169,118,0.30)'" onmouseout="this.style.color='';this.style.borderColor=''">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Home
+    </a>
+    <div class="brand">
+      <div class="brand-mark"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgba(240,224,196,0.80)" stroke-width="1.5"><path d="M12 3L3 8v6c0 5.25 3.75 10.15 9 11.25C17.25 24.15 21 19.25 21 14V8L12 3z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <div><div class="brand-eye">Governance</div><div class="brand-name">AI Framework Navigator</div></div>
+    </div>
+    <div id="tab-nav">
+      <button class="tab-btn on"  onclick="showTab('analysis',this)">Framework Analysis</button>
+      <button class="tab-btn"     onclick="showTab('matrix',this)">Obligation Matrix</button>
+      <button class="tab-btn"     onclick="showTab('history',this)">Session History</button>
+    </div>
+    <div class="hpills">
+      <span class="hp hp-eu">EU 2024/1689</span>
+      <span class="hp hp-nist">NIST RMF</span>
+      <span class="hp hp-iso">ISO 42001</span>
+      <div class="sbadge"><div class="sdot" id="sdot"></div><span id="slbl">Ready</span></div>
+    </div>
+  </div>
+  <div style="background:rgba(196,169,118,0.06);border-bottom:1px solid rgba(196,169,118,0.12);padding:6px 20px;text-align:center;font-family:'DM Mono',monospace;font-size:0.60rem;letter-spacing:0.06em;color:rgba(196,169,118,0.55);">
+    AI-generated analysis for educational and planning purposes only — not legal advice. Consult qualified legal counsel for compliance decisions.
+  </div>
+
+  <div id="body">
+
+    <div id="left">
+      <div class="ps">
+        <div class="pl">Industry Sector</div>
+        <select class="psel" id="sector">
+          <option value="">Select sector…</option>
+          <option>Financial Services &amp; Banking</option>
+          <option>Healthcare &amp; Life Sciences</option>
+          <option>Insurance</option>
+          <option>Legal &amp; Professional Services</option>
+          <option>HR &amp; Recruitment</option>
+          <option>Education &amp; Training</option>
+          <option>Retail &amp; E-Commerce</option>
+          <option>Manufacturing</option>
+          <option>Public Sector &amp; Government</option>
+          <option>Law Enforcement</option>
+          <option>Technology &amp; SaaS</option>
+          <option>Media &amp; Content</option>
+          <option>Energy &amp; Utilities</option>
+        </select>
+      </div>
+      <div class="ps">
+        <div class="pl">Your Role</div>
+        <div class="rgrid">
+          <button class="rbtn on"  data-r="Provider"    onclick="setR(this)">Provider</button>
+          <button class="rbtn"     data-r="Deployer"    onclick="setR(this)">Deployer</button>
+          <button class="rbtn"     data-r="Both"        onclick="setR(this)">Both</button>
+          <button class="rbtn"     data-r="Distributor" onclick="setR(this)">Distributor</button>
+        </div>
+      </div>
+      <div class="ps">
+        <div class="pl">Risk Tier</div>
+        <div class="tlist">
+          <div class="titem" onclick="setT(this,'Prohibited')"><div class="td tp"></div><span class="tname">Prohibited</span><span class="tref">Art. 5</span></div>
+          <div class="titem" onclick="setT(this,'High-Risk')"><div class="td th"></div><span class="tname">High-Risk</span><span class="tref">Annex III</span></div>
+          <div class="titem on" onclick="setT(this,'Limited Risk')"><div class="td tl"></div><span class="tname">Limited Risk</span><span class="tref">Art. 50</span></div>
+          <div class="titem" onclick="setT(this,'Minimal Risk')"><div class="td tm"></div><span class="tname">Minimal Risk</span><span class="tref">Art. 95</span></div>
+        </div>
+      </div>
+      <div class="ps">
+        <div class="pl">Focus Area</div>
+        <div class="fgrid">
+          <button class="fbtn on"  data-f="Risk Management"       onclick="setF(this)">Risk Management</button>
+          <button class="fbtn"     data-f="Data Governance"       onclick="setF(this)">Data Governance</button>
+          <button class="fbtn"     data-f="Human Oversight"       onclick="setF(this)">Human Oversight</button>
+          <button class="fbtn"     data-f="Transparency"          onclick="setF(this)">Transparency</button>
+          <button class="fbtn"     data-f="Incident Response"     onclick="setF(this)">Incident Response</button>
+          <button class="fbtn"     data-f="Conformity Assessment" onclick="setF(this)">Conformity</button>
+          <button class="fbtn"     data-f="GPAI Models"           onclick="setF(this)">GPAI Models</button>
+          <button class="fbtn"     data-f="Fundamental Rights"    onclick="setF(this)">Fund. Rights</button>
+        </div>
+      </div>
+      <div class="qarea">
+        <div class="pl">Your Question</div>
+        <textarea class="qta" id="qt" rows="5" placeholder="Describe your AI system or the action you're planning…&#10;&#10;e.g. We want to use an LLM to screen job applications."></textarea>
+        <div><div class="qql">Quick queries</div>
+          <div class="qqlist">
+            <button class="qq" onclick="setQ(this)">What obligations apply if I fine-tune an LLM for HR screening?</button>
+            <button class="qq" onclick="setQ(this)">How do Art. 9 and NIST GOVERN work together for risk management?</button>
+            <button class="qq" onclick="setQ(this)">What is the ISO 42001 equivalent of the EU AI Act QMS requirement?</button>
+            <button class="qq" onclick="setQ(this)">When does a deployer become a provider under Article 25?</button>
+          </div>
+        </div>
+        <button class="gobtn" id="gobtn" onclick="goNav()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Navigate Frameworks
+        </button>
+      </div>
+    </div>
+
+    <div id="right">
+
+      <!-- ANALYSIS PAGE -->
+      <div class="page on" id="pg-analysis">
+
+        <div id="welcome">
+          <div class="wi"><svg width="22" height="22" viewBox="0 0 32 32" fill="none" stroke="rgba(240,224,196,0.78)" stroke-width="1.4"><path d="M16 3L3 9v7c0 7.18 5.58 13.9 13 15 7.42-1.1 13-7.82 13-15V9L16 3z"/><path d="M11 16l3 3 7-7"/></svg></div>
+          <h1 class="wt">Three Frameworks.<br>One Navigator.</h1>
+          <p class="ws">Configure your context, ask a question, and receive a precise synthesis across the EU AI Act, NIST AI RMF, and ISO 42001 — mapped to your sector, role, and use case. Every consultation is timestamped and exportable.</p>
+          <div class="wcards">
+            <div class="wcard"><div class="wctag">EU AI Act</div><div class="wcname">Reg. 2024/1689</div><div class="wcdesc">Risk-tiered obligations, conformity assessment, prohibited practices, and GPAI governance.</div></div>
+            <div class="wcard"><div class="wctag">NIST AI RMF</div><div class="wcname">AI 100-1</div><div class="wcdesc">GOVERN, MAP, MEASURE, MANAGE with 72 subcategories for operational AI risk management.</div></div>
+            <div class="wcard"><div class="wctag">ISO 42001</div><div class="wcname">AIMS Standard</div><div class="wcdesc">Certifiable AI Management System — Annex SL structure for systematic lifecycle governance.</div></div>
+          </div>
+        </div>
+
+        <div id="loading">
+          <div class="ldring"></div>
+          <div class="ldtxt" id="ldtxt">Analysing across three frameworks…</div>
+          <div class="ldstep" id="ldstep">Mapping EU AI Act obligations</div>
+        </div>
+
+        <div id="results">
+          <div class="cbar" id="cbar"></div>
+          <div class="abar">
+            <div class="al"><span class="ats" id="ats">—</span><span class="asid" id="asid">—</span></div>
+            <div class="ar">
+              <button class="abtn" onclick="doCopy()"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button>
+              <button class="abtn" onclick="window.print()"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Export</button>
+              <button class="abtn" onclick="newSess()"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg> New</button>
+            </div>
+          </div>
+          <div id="ra"></div>
+          <div class="fubar">
+            <input class="fui" id="fui" placeholder="Ask a follow-up — session context is preserved…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();doFu()}">
+            <button class="fubtn" id="fubtn" onclick="doFu()">Ask <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg></button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- MATRIX PAGE -->
+      <div class="page" id="pg-matrix">
+        <div class="mxwrap">
+          <div class="phdr">
+            <div><div class="peye">Reference Intelligence</div><div class="ptit">Obligation Matrix</div><p class="psub">Scan exact obligations for common AI deployment scenarios across all three frameworks.</p></div>
+            <select class="mxf" id="mxf" onchange="renderMx()">
+              <option value="">All scenarios</option>
+              <option value="high">High-Risk only</option>
+              <option value="gpai">GPAI / Foundation Models</option>
+              <option value="prohibited">Prohibited practices</option>
+              <option value="deployer">Deployer obligations</option>
+              <option value="provider">Provider obligations</option>
+            </select>
+          </div>
+          <div class="mxtw"><table class="mxt">
+            <thead><tr><th>Scenario</th><th>Risk</th><th>EU AI Act</th><th>NIST AI RMF</th><th>ISO 42001</th><th>Deadline</th></tr></thead>
+            <tbody id="mxbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- HISTORY PAGE -->
+      <div class="page" id="pg-history">
+        <div class="hswrap">
+          <div class="phdr">
+            <div><div class="peye">Compliance Record</div><div class="ptit">Session History</div><p class="psub">All consultations from this browser. Exportable as audit records.</p></div>
+            <div class="hsa">
+              <button class="abtn" onclick="exportAll()"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Export All</button>
+              <button class="abtn" onclick="clearHs()"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg> Clear</button>
+            </div>
+          </div>
+          <div class="hsempty" id="hsempty"><div style="opacity:0.4"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(196,169,118,0.5)" stroke-width="1.4"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><p class="hset">No sessions yet.<br>Run a Framework Analysis to create your first entry.</p></div>
+          <div class="hslist" id="hslist"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+var role='Provider', tier='Limited Risk', focus='Risk Management';
+var hist=[], busy=false, sessId=null, sessStart=null, qCount=0;
+var SKEY='ngv_sessions';
+var allSess=[];
+try { allSess=JSON.parse(localStorage.getItem(SKEY)||'[]'); } catch(e){ allSess=[]; }
+
+var LDSTEPS=['Mapping EU AI Act obligations…','Aligning NIST AI RMF subcategories…','Cross-referencing ISO 42001 clauses…','Synthesising implementation guidance…','Building your decision record…'];
+var _ldi;
+
+// ── Tab switching ──────────────────────────────────────────────────────────
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('on'); });
+  document.getElementById('pg-'+name).classList.add('on');
+  if (name==='matrix')  renderMx();
+  if (name==='history') renderHs();
+}
+
+// ── Context ────────────────────────────────────────────────────────────────
+function setR(b){ document.querySelectorAll('.rbtn').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); role=b.dataset.r; }
+function setT(el,t){ document.querySelectorAll('.titem').forEach(function(x){x.classList.remove('on');}); el.classList.add('on'); tier=t; }
+function setF(b){ document.querySelectorAll('.fbtn').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); focus=b.dataset.f; }
+function setQ(b){ document.getElementById('qt').value=b.textContent.trim(); }
+
+// ── Session ────────────────────────────────────────────────────────────────
+function startSess(){
+  sessId='NGV-'+Date.now().toString(36).toUpperCase().slice(-8);
+  sessStart=new Date(); qCount=0;
+  document.getElementById('sdot').classList.add('on');
+  document.getElementById('slbl').textContent='Session active';
+}
+function newSess(){
+  hist=[]; qCount=0; sessId=null;
+  document.getElementById('sdot').classList.remove('on');
+  document.getElementById('slbl').textContent='Ready';
+  document.getElementById('qt').value='';
+  document.getElementById('fui').value='';
+  showPanel('welcome');
+}
+function saveSess(q){
+  var sec=document.getElementById('sector').value||'General';
+  allSess.unshift({id:sessId,ts:sessStart.toISOString(),sector:sec,role:role,tier:tier,focus:focus,q:q,qCount:qCount,hist:hist.slice()});
+  if(allSess.length>50) allSess=allSess.slice(0,50);
+  try{localStorage.setItem(SKEY,JSON.stringify(allSess));}catch(e){}
+}
+
+// ── Panel switching (within analysis page) ─────────────────────────────────
+function showPanel(which){
+  document.getElementById('welcome').style.display = which==='welcome' ? 'flex'  : 'none';
+  document.getElementById('loading').style.display = which==='loading' ? 'flex'  : 'none';
+  document.getElementById('results').style.display = which==='results' ? 'block' : 'none';
+}
+
+// ── System prompt ──────────────────────────────────────────────────────────
+function sysPrompt(){
+  var sec=document.getElementById('sector').value||'General';
+  return 'You are an expert AI Governance Navigator with deep mastery of:\n'
+    +'1. EU AI Act (Regulation EU 2024/1689) — all 113 articles, annexes, and recitals\n'
+    +'2. NIST AI Risk Management Framework (AI 100-1) — GOVERN, MAP, MEASURE, MANAGE and all 72 subcategories\n'
+    +'3. ISO/IEC 42001:2023 — AI Management System Standard, all clauses and Annex A controls\n\n'
+    +'USER CONTEXT:\n- Sector: '+sec+'\n- Role: '+role+'\n- Risk Tier: '+tier+'\n- Focus Area: '+focus+'\n\n'
+    +'RESPONSE FORMAT:\n\n'
+    +'## CONTEXT ASSESSMENT\n2-3 sentences on what this means for this sector/role/tier.\n\n'
+    +'## EU AI ACT OBLIGATIONS\nSpecific articles, what they require, why they matter.\n\n'
+    +'## NIST AI RMF ALIGNMENT\nRelevant functions and subcategories (GOVERN-1.1, MAP-2.2 etc).\n\n'
+    +'## ISO 42001 MAPPING\nRelevant clauses (Clause 4.x, 5.x, 6.x, 8.x) and Annex A controls.\n\n'
+    +'## HOW THE THREE FRAMEWORKS WORK TOGETHER\nConcrete synthesis showing where frameworks reinforce each other.\n\n'
+    +'## IMPLEMENTATION ROADMAP\n5-7 numbered actions referencing EU Act article + NIST subcategory + ISO clause.\n\n'
+    +'## COMPLIANCE TIMELINE\nKey deadlines: Feb 2025 (Art.5), Aug 2025 (GPAI), Dec 2027 (high-risk standalone, per Digital Omnibus May 2026), Aug 2028 (embedded products).\n\n'
+    +'Be specific, precise, and actionable. Every reference must be exact.';
+}
+
+// ── API ────────────────────────────────────────────────────────────────────
+function callAPI(messages, cb){
+  var body={model:'claude-sonnet-4-5',max_tokens:1500,system:sysPrompt(),messages:messages};
+  var xhr=new XMLHttpRequest();
+  xhr.open('POST','/api/navigate',true);
+  xhr.setRequestHeader('Content-Type','application/json');
+  xhr.timeout=90000;
+  xhr.onload=function(){
+    if(xhr.status===200){
+      try{ var d=JSON.parse(xhr.responseText); cb(null,d.text); }
+      catch(e){ cb(new Error('Parse error')); }
+    } else {
+      try{ var d=JSON.parse(xhr.responseText); cb(new Error(d.error||'Error '+xhr.status)); }
+      catch(e){ cb(new Error('Error '+xhr.status)); }
+    }
+  };
+  xhr.onerror=xhr.ontimeout=function(){ cb(new Error('PROXY_NOT_RUNNING')); };
+  xhr.send(JSON.stringify(body));
+}
+
+// ── Navigate ───────────────────────────────────────────────────────────────
+function goNav(){
+  var q=document.getElementById('qt').value.trim();
+  if(!q||busy) return;
+  if(!sessId) startSess();
+  hist=[{role:'user',content:q}]; qCount++;
+  showPanel('loading'); setBusy(true); startLd();
+  callAPI(hist,function(err,text){
+    stopLd();
+    if(err){ showErr(err.message); return; }
+    hist.push({role:'assistant',content:text});
+    showRes(q,text); saveSess(q);
+  });
+}
+
+// ── Follow-up ──────────────────────────────────────────────────────────────
+function doFu(){
+  var q=document.getElementById('fui').value.trim();
+  if(!q||busy) return;
+  document.getElementById('fui').value='';
+  qCount++; hist.push({role:'user',content:q});
+  var ra=document.getElementById('ra');
+  var um=document.createElement('div'); um.className='umsg';
+  um.innerHTML='<div class="ubub">'+esc(q)+'</div>'; ra.appendChild(um);
+  var card=document.createElement('div'); card.className='acard';
+  card.innerHTML='<div class="achdr"><div class="acdot"></div><div class="actit">Follow-up · Query '+qCount+'</div><div class="acmeta">'+ts()+'</div></div><div class="acbody" id="fubody"><span class="cur"></span></div>';
+  ra.appendChild(card);
+  card.scrollIntoView({behavior:'smooth',block:'start'});
+  setBusy(true);
+  callAPI(hist,function(err,text){
+    setBusy(false);
+    var el=document.getElementById('fubody');
+    if(!el) return;
+    if(err){ el.innerHTML='<span style="color:rgba(232,140,120,0.90)">Error: '+esc(err.message)+'</span>'; }
+    else{ hist.push({role:'assistant',content:text}); el.innerHTML=fmt(text); }
+  });
+}
+
+// ── Loading ────────────────────────────────────────────────────────────────
+function startLd(){
+  var i=0; var el=document.getElementById('ldstep');
+  if(el) el.textContent=LDSTEPS[0];
+  _ldi=setInterval(function(){ i=(i+1)%LDSTEPS.length; if(el) el.textContent=LDSTEPS[i]; },1100);
+}
+function stopLd(){ clearInterval(_ldi); }
+
+// ── Show results ───────────────────────────────────────────────────────────
+function showRes(q,text){
+  var sec=document.getElementById('sector').value||'General';
+  document.getElementById('cbar').innerHTML=[
+    {l:'Sector',v:sec},{l:'Role',v:role},{l:'Tier',v:tier},{l:'Focus',v:focus}
+  ].map(function(x){ return '<div class="ctag"><span class="cl">'+esc(x.l)+'</span><span class="cv">'+esc(x.v)+'</span></div>'; }).join('');
+  document.getElementById('ats').textContent=ts();
+  document.getElementById('asid').textContent=sessId;
+  document.getElementById('ra').innerHTML=
+    '<div class="umsg"><div class="ubub">'+esc(q)+'</div></div>'
+    +'<div class="acard"><div class="achdr"><div class="acdot"></div>'
+    +'<div class="actit">Governance Analysis — '+esc(sec)+' · '+esc(role)+' · '+esc(tier)+'</div>'
+    +'<div class="acmeta">'+esc(sessId)+' · Query 1</div></div>'
+    +'<div class="acbody">'+fmt(text)+'</div></div>';
+  showPanel('results'); setBusy(false);
+}
+
+function showErr(msg){
+  var isProxy=msg==='PROXY_NOT_RUNNING';
+  var isRateLimit=msg.indexOf('RATE_LIMIT:')===0;
+  if(isRateLimit){ msg=msg.replace('RATE_LIMIT:',''); }
+  document.getElementById('cbar').innerHTML='';
+  document.getElementById('ats').textContent=ts();
+  document.getElementById('asid').textContent=sessId||'—';
+  document.getElementById('ra').innerHTML=
+    '<div class="errbox"><div class="errt">Analysis Unavailable</div>'
+    +'<div class="errb">'+(isRateLimit
+      ? '<strong>Daily query limit reached.</strong><br><br>GovAI Suite offers ' + 5 + ' free queries per day per user to keep the service sustainable. ' + msg
+      : isProxy
+      ? '<strong>Server connection failed.</strong><br><br>If running locally: start the server with <span class="errcode">node server.js</span> then access the site at <span class="errcode">http://localhost:3001</span>'
+      : esc(msg))+'</div></div>';
+  showPanel('results'); setBusy(false);
+}
+
+function setBusy(s){
+  busy=s;
+  document.getElementById('gobtn').disabled=s;
+  var fb=document.getElementById('fubtn'); if(fb) fb.disabled=s;
+}
+
+// ── Matrix ─────────────────────────────────────────────────────────────────
+var MX=[
+  {sc:'AI-assisted CV / résumé screening',dt:'Automated ranking or filtering of job applicants',tag:'High-Risk',tc:'rth',f:['high','provider','deployer'],eu:'Art. 6, Annex III §4\nArt. 9 Risk Mgmt\nArt. 13 Transparency\nArt. 14 Human Oversight',nist:'GOVERN-1.1, 1.7\nMAP-1.1, 2.2\nMEASURE-2.5\nMANAGE-1.3',iso:'Clause 6.1.2\nClause 8.4\nAnnex A.6.1',dl:'Dec 2027'},
+  {sc:'Real-time biometric surveillance',dt:'Live facial recognition or emotion detection in public',tag:'Prohibited',tc:'rtp',f:['prohibited','provider','deployer'],eu:'Art. 5(1)(d) — Absolute prohibition\nNarrow law enforcement exceptions Art. 5(2)–(6)',nist:'GOVERN-6.1\nMAP-5.1\nMEASURE-2.6',iso:'Clause 4.2\nAnnex A.8.2',dl:'In force Feb 2025'},
+  {sc:'LLM for credit scoring / lending',dt:'AI influencing access to financial products',tag:'High-Risk',tc:'rth',f:['high','provider','deployer'],eu:'Art. 6, Annex III §5\nArt. 9, 10, 13, 14\nArt. 26 Deployer duties\nGDPR Art. 22',nist:'GOVERN-1.1, 5.1\nMAP-1.5, 2.3\nMEASURE-2.2, 2.5\nMANAGE-2.2',iso:'Clause 6.1.2, 6.1.3\nClause 8.3\nAnnex A.6.1, A.6.2',dl:'Dec 2027'},
+  {sc:'Customer-facing AI chatbot',dt:'Virtual assistant that users interact with directly',tag:'Limited',tc:'rtl',f:['deployer','provider'],eu:'Art. 50 Transparency\nDisclosure AI interaction required',nist:'GOVERN-1.3\nMAP-1.1\nMANAGE-1.1',iso:'Clause 5.2\nClause 8.4\nAnnex A.5.3',dl:'Dec 2027'},
+  {sc:'Fine-tuning a foundation model',dt:'Adapting an existing LLM for proprietary business tasks',tag:'Provider',tc:'rth',f:['gpai','provider'],eu:'Art. 25 — Fine-tuner becomes provider\nArt. 10 Training data\nArt. 16–27 Full provider obligations',nist:'GOVERN-1.1, 1.7\nMAP-1.1, 2.1\nMEASURE-1.1\nMANAGE-3.1',iso:'Clause 6.1, 8.1\nClause 9.1\nAnnex A.6.2, A.7.1',dl:'Aug 2025'},
+  {sc:'GPAI / Foundation model deployment',dt:'Deploying a general-purpose AI model to users',tag:'GPAI',tc:'rtg',f:['gpai','provider'],eu:'Art. 51–66 GPAI Chapter\nArt. 53 Transparency, copyright\nArt. 55 Systemic risk\nArt. 56 Adversarial testing',nist:'GOVERN-1.1, 1.7\nMAP-5.1, 5.2\nMEASURE-2.6\nMANAGE-4.1',iso:'Clause 6.1.2, 8.4\nAnnex A.6.1, A.8.1, A.8.2',dl:'Aug 2025'},
+  {sc:'AI in medical diagnosis / clinical support',dt:'AI influencing clinical outcomes or treatment',tag:'High-Risk',tc:'rth',f:['high','provider','deployer'],eu:'Art. 6, Annex III §1\nArt. 9, 10, 13, 14, 15\nMDR 2017/745 interaction',nist:'GOVERN-1.1, 6.2\nMAP-1.1, 2.2\nMEASURE-2.1, 2.5\nMANAGE-1.3, 2.4',iso:'Clause 6.1.2, 6.1.3\nClause 8.3, 8.4\nAnnex A.6.1, A.6.2, A.8.2',dl:'Dec 2027'},
+  {sc:'Employee performance monitoring AI',dt:'Scoring or evaluating worker productivity via AI',tag:'High-Risk',tc:'rth',f:['high','deployer'],eu:'Art. 6, Annex III §4\nArt. 26 Deployer obligations\nArt. 13 Transparency to workers\nGDPR Art. 88',nist:'GOVERN-1.7\nMAP-2.2\nMEASURE-2.5\nMANAGE-1.3',iso:'Clause 6.1.2\nAnnex A.6.1, A.6.2, A.5.3',dl:'Dec 2027'},
+  {sc:'Social scoring / subliminal manipulation',dt:'Scoring individuals by social behaviour or exploiting vulnerabilities',tag:'Prohibited',tc:'rtp',f:['prohibited'],eu:'Art. 5(1)(b) Subliminal manipulation\nArt. 5(1)(c) Vulnerability exploitation\nArt. 5(1)(e)–(f) Social scoring',nist:'GOVERN-6.1\nMAP-5.1\nMEASURE-2.6',iso:'Clause 4.2\nAnnex A.8.2, A.9.1',dl:'In force Feb 2025'},
+  {sc:'Distributing a third-party AI system',dt:'Reselling or distributing AI products built by another provider',tag:'Distributor',tc:'rtl',f:['deployer','provider'],eu:'Art. 24 Distributor obligations\nArt. 25 — When distributor becomes provider',nist:'GOVERN-1.1\nMAP-1.5\nMANAGE-3.2',iso:'Clause 8.1\nClause 8.4.2\nAnnex A.7.2',dl:'Dec 2027'},
+  {sc:'AI literacy training for staff',dt:'Meeting the mandatory Art. 4 literacy requirement',tag:'All tiers',tc:'rtm',f:['deployer','provider'],eu:'Art. 4 — All organisations deploying AI\nNo exemptions — proportionate training required',nist:'GOVERN-1.1, 1.3\nMANAGE-1.4',iso:'Clause 7.2 Competence\nClause 7.3 Awareness\nAnnex A.5.2',dl:'In force Feb 2025'},
+];
+
+function renderMx(){
+  var f=document.getElementById('mxf').value;
+  var rows=f?MX.filter(function(r){return r.f.indexOf(f)>-1;}):MX;
+  document.getElementById('mxbody').innerHTML=rows.map(function(r){
+    return '<tr><td class="tdsc">'+esc(r.sc)+'<small>'+esc(r.dt)+'</small></td>'
+      +'<td><span class="rtag '+r.tc+'">'+esc(r.tag)+'</span></td>'
+      +'<td class="tdeu">'+esc(r.eu).replace(/\n/g,'<br>')+'</td>'
+      +'<td class="tdnist">'+esc(r.nist).replace(/\n/g,'<br>')+'</td>'
+      +'<td class="tdiso">'+esc(r.iso).replace(/\n/g,'<br>')+'</td>'
+      +'<td class="tddl">'+esc(r.dl)+'</td></tr>';
+  }).join('');
+}
+
+// ── History ────────────────────────────────────────────────────────────────
+function renderHs(){
+  var el=document.getElementById('hsempty');
+  var list=document.getElementById('hslist');
+  if(!allSess.length){ el.style.display='flex'; list.innerHTML=''; return; }
+  el.style.display='none';
+  list.innerHTML=allSess.map(function(s,i){
+    return '<div class="hse">'
+      +'<div class="hsehdr"><div class="hsemeta">'
+      +'<div class="hseid">'+esc(s.id)+'</div>'
+      +'<div class="hsetsm">'+esc(new Date(s.ts).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'</div>'
+      +'<div class="hsetags"><span class="hsetag">'+esc(s.sector)+'</span><span class="hsetag">'+esc(s.role)+'</span><span class="hsetag">'+esc(s.tier)+'</span><span class="hsetag">'+esc(s.focus)+'</span></div>'
+      +'</div><div class="hseact">'
+      +'<button class="hsebtn" onclick="restoreHs('+i+')"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg> Restore</button>'
+      +'<button class="hsebtn" onclick="exportHs('+i+')"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Export</button>'
+      +'</div></div>'
+      +'<div class="hseprev"><div class="hseq">"'+esc(s.q.slice(0,180))+(s.q.length>180?'…':'') +'"</div>'
+      +'<div class="hseqc">'+s.qCount+' '+(s.qCount===1?'query':'queries')+' in session</div></div></div>';
+  }).join('');
+}
+
+function restoreHs(i){
+  var s=allSess[i]; if(!s) return;
+  document.getElementById('sector').value=s.sector;
+  role=s.role; tier=s.tier; focus=s.focus;
+  sessId=s.id; sessStart=new Date(s.ts); qCount=s.qCount; hist=s.hist.slice();
+  document.getElementById('sdot').classList.add('on');
+  document.getElementById('slbl').textContent='Restored';
+  document.querySelector('[onclick*="analysis"]').click();
+  var lu=null,la=null;
+  hist.forEach(function(m){ if(m.role==='user') lu=m.content; if(m.role==='assistant') la=m.content; });
+  if(lu&&la) showRes(lu,la);
+}
+
+function exportHs(i){ var s=allSess[i]; if(s) dlText(buildRec(s),'NGV-'+s.id+'-'+s.ts.slice(0,10)+'.txt'); }
+function exportAll(){ if(allSess.length) dlText(allSess.map(buildRec).join('\n\n'+'='.repeat(54)+'\n\n'),'NGV-All-'+new Date().toISOString().slice(0,10)+'.txt'); }
+function clearHs(){ if(!confirm('Clear all session history?')) return; allSess=[]; try{localStorage.removeItem(SKEY);}catch(e){} renderHs(); }
+
+function buildRec(s){
+  return ['='.repeat(54),'AI GOVERNANCE NAVIGATOR — CONSULTATION RECORD','='.repeat(54),
+    'Session ID:  '+s.id,'Timestamp:   '+new Date(s.ts).toISOString(),
+    'Sector:      '+s.sector,'Role:        '+s.role,'Risk Tier:   '+s.tier,'Focus Area:  '+s.focus,'Queries:     '+s.qCount,
+    '-'.repeat(54),'TRANSCRIPT','-'.repeat(54),''
+  ].concat((s.hist||[]).map(function(m){ return '['+m.role.toUpperCase()+']\n'+m.content+'\n'; }))
+  .concat(['='.repeat(54),'Generated by AI Governance Navigator.','Documented compliance consultation for audit purposes.','='.repeat(54)])
+  .join('\n');
+}
+
+// ── Copy record ────────────────────────────────────────────────────────────
+function doCopy(){
+  var sec=document.getElementById('sector').value||'General';
+  var s={id:sessId,ts:sessStart?sessStart.toISOString():new Date().toISOString(),sector:sec,role:role,tier:tier,focus:focus,qCount:qCount,hist:hist};
+  var txt=buildRec(s);
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(function(){fbCopy(txt);});
+  else fbCopy(txt);
+}
+function fbCopy(txt){ var ta=document.createElement('textarea'); ta.value=txt; ta.style.cssText='position:fixed;opacity:0;'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
+
+// ── Utils ──────────────────────────────────────────────────────────────────
+function ts(){ return new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+function esc(s){ if(s==null) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmt(text){
+  var h=esc(text);
+  h=h.replace(/^## EU AI ACT (.+)$/gm,function(_,t){return '<div class="rsec rsec-eu">EU AI Act — '+t+'</div>';});
+  h=h.replace(/^## NIST AI RMF (.+)$/gm,function(_,t){return '<div class="rsec rsec-nist">NIST AI RMF — '+t+'</div>';});
+  h=h.replace(/^## ISO 42001 (.+)$/gm,function(_,t){return '<div class="rsec rsec-iso">ISO 42001 — '+t+'</div>';});
+  h=h.replace(/^## HOW THE THREE (.+)$/gm,function(_,t){return '<div class="rsec rsec-syn">Synthesis — '+t+'</div>';});
+  h=h.replace(/^### (.+)$/gm,function(_,t){return '<div style="font-weight:600;font-size:0.82rem;color:rgba(196,169,118,0.90);margin:10px 0 4px;">'+t+'</div>';});
+  h=h.replace(/^## (.+)$/gm,function(_,t){return '<div class="rsec">'+t+'</div>';});
+  h=h.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  var n=0;
+  h=h.replace(/^\d+\. (.+)$/gm,function(_,c){n++;return '<div class="rn" data-n="'+n+'.">'+c+'</div>';});
+  h=h.replace(/^- (.+)$/gm,'<div class="rb">$1</div>');
+  h=h.replace(/(Art\.\s*\d+[a-z]?|Article\s*\d+[a-z]?)/g,'<strong style="color:rgba(224,160,160,0.88)">$1</strong>');
+  h=h.replace(/(GOVERN-[\d.]+|MAP-[\d.]+|MEASURE-[\d.]+|MANAGE-[\d.]+)/g,'<strong style="color:rgba(150,185,240,0.88)">$1</strong>');
+  h=h.replace(/(Clause\s*[\d.]+|Annex\s*[A-Z\d.]+)/g,'<strong style="color:rgba(120,210,160,0.88)">$1</strong>');
+  return h;
+}
+function dlText(txt,fname){ var b=new Blob([txt],{type:'text/plain;charset=utf-8'}); var u=URL.createObjectURL(b); var a=document.createElement('a'); a.href=u; a.download=fname; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(u); }
+
+// ── Init ───────────────────────────────────────────────────────────────────
+showPanel('welcome');
+renderMx();
+</script>
+<script src="/background.js" defer></script>
+</body>
+</html>

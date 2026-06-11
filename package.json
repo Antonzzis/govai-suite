@@ -1,0 +1,16 @@
+{
+  "name": "govai-suite",
+  "version": "1.0.0",
+  "description": "AI Governance Platform — EU AI Act, NIST AI RMF, ISO 42001",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": ["ai-governance", "eu-ai-act", "nist-ai-rmf", "iso-42001"],
+  "author": "GovAI Suite",
+  "license": "MIT"
+}
